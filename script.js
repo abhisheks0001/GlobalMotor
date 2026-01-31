@@ -32,14 +32,14 @@ const features = [
     }
 ];
 
-// Gallery Images Data (Using placeholder images from various sources)
+// Gallery Images Data (Using high-quality placeholder images)
 const galleryImages = [
     {
-        url: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=600&h=400&fit=crop",
+        url: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800&h=600&fit=crop&q=80",
         caption: "Professional Training Vehicles"
     },
     {
-        url: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600&h=400&fit=crop",
+        url: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&h=600&fit=crop&q=80",
         caption: "Modern Driving School"
     },
     {
@@ -47,11 +47,11 @@ const galleryImages = [
         caption: "Expert Driving Instructors"
     },
     {
-        url: "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?w=600&h=400&fit=crop",
+        url: "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?w=800&h=600&fit=crop&q=80",
         caption: "Safe Practice Routes"
     },
     {
-        url: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=600&h=400&fit=crop",
+        url: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=800&h=600&fit=crop&q=80",
         caption: "Hands-on Training"
     },
     {
@@ -59,15 +59,15 @@ const galleryImages = [
         caption: "Happy Students Learning"
     },
     {
-        url: "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=600&h=400&fit=crop",
+        url: "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=800&h=600&fit=crop&q=80",
         caption: "City Driving Practice"
     },
     {
-        url: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=600&h=400&fit=crop",
+        url: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&h=600&fit=crop&q=80",
         caption: "Well-Maintained Cars"
     },
     {
-        url: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600&h=400&fit=crop",
+        url: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&h=600&fit=crop&q=80",
         caption: "Highway Driving Skills"
     }
 ];
@@ -108,15 +108,57 @@ const reviews = [
 
 // Gallery pagination
 let currentPage = 0;
-const imagesPerPage = 6;
+const imagesPerPage = window.innerWidth < 768 ? 3 : 6;
+
+// Mobile Menu Toggle
+function setupMobileMenu() {
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const navbar = document.getElementById('navbar');
+    const navOverlay = document.getElementById('navOverlay');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    function toggleMenu() {
+        mobileMenuToggle.classList.toggle('active');
+        navbar.classList.toggle('active');
+        navOverlay.classList.toggle('active');
+        document.body.style.overflow = navbar.classList.contains('active') ? 'hidden' : '';
+    }
+
+    function closeMenu() {
+        mobileMenuToggle.classList.remove('active');
+        navbar.classList.remove('active');
+        navOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    mobileMenuToggle.addEventListener('click', toggleMenu);
+    navOverlay.addEventListener('click', closeMenu);
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            if (window.innerWidth <= 768) {
+                closeMenu();
+            }
+        });
+    });
+
+    // Close menu on window resize to desktop
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 768) {
+            closeMenu();
+        }
+    });
+}
 
 // Load Features
 function loadFeatures() {
     const featuresGrid = document.getElementById('features-grid');
+    featuresGrid.innerHTML = '';
     
-    features.forEach((feature) => {
+    features.forEach((feature, index) => {
         const featureCard = document.createElement('div');
         featureCard.className = 'feature-card';
+        featureCard.style.animationDelay = `${index * 0.1}s`;
         featureCard.innerHTML = `
             <div class="feature-icon">${feature.icon}</div>
             <h3>${feature.title}</h3>
@@ -131,8 +173,9 @@ function loadGallery() {
     const galleryGrid = document.getElementById('gallery-grid');
     galleryGrid.innerHTML = '';
     
-    const start = currentPage * imagesPerPage;
-    const end = start + imagesPerPage;
+    const itemsToShow = window.innerWidth < 768 ? 3 : 6;
+    const start = currentPage * itemsToShow;
+    const end = start + itemsToShow;
     const imagesToShow = galleryImages.slice(start, end);
     
     imagesToShow.forEach((image, index) => {
@@ -147,15 +190,20 @@ function loadGallery() {
     });
     
     // Update button states
-    document.getElementById('prevBtn').disabled = currentPage === 0;
-    document.getElementById('nextBtn').disabled = end >= galleryImages.length;
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    prevBtn.disabled = currentPage === 0;
+    nextBtn.disabled = end >= galleryImages.length;
 }
 
 // Gallery Navigation
 function nextGallery() {
-    if ((currentPage + 1) * imagesPerPage < galleryImages.length) {
+    const itemsToShow = window.innerWidth < 768 ? 3 : 6;
+    if ((currentPage + 1) * itemsToShow < galleryImages.length) {
         currentPage++;
         loadGallery();
+        scrollToGallery();
     }
 }
 
@@ -163,16 +211,24 @@ function prevGallery() {
     if (currentPage > 0) {
         currentPage--;
         loadGallery();
+        scrollToGallery();
     }
+}
+
+function scrollToGallery() {
+    const galleryGrid = document.getElementById('gallery-grid');
+    galleryGrid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 // Load Reviews
 function loadReviews() {
     const reviewsGrid = document.getElementById('reviews-grid');
+    reviewsGrid.innerHTML = '';
     
-    reviews.forEach((review) => {
+    reviews.forEach((review, index) => {
         const reviewCard = document.createElement('div');
         reviewCard.className = 'review-card';
+        reviewCard.style.animationDelay = `${index * 0.1}s`;
         
         const starsHTML = '★'.repeat(review.stars);
         
@@ -196,9 +252,13 @@ function setupSmoothScrolling() {
             const targetSection = document.querySelector(targetId);
             
             if (targetSection) {
-                targetSection.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
+                const offset = window.innerWidth <= 768 ? 0 : 60;
+                const elementPosition = targetSection.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - offset;
+                
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: 'smooth'
                 });
             }
             
@@ -242,88 +302,142 @@ function setupNavbarScroll() {
     });
 }
 
-// Intersection Observer for Animations
-function setupIntersectionObserver() {
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-            }
-        });
-    }, observerOptions);
-    
-    // Observe sections
-    const sections = document.querySelectorAll('section');
-    sections.forEach(section => {
-        observer.observe(section);
-    });
-}
-
 // Active Navigation Highlight on Scroll
 function setupActiveNavigation() {
     const sections = document.querySelectorAll('section');
     const navLinks = document.querySelectorAll('.nav-link');
     
-    window.addEventListener('scroll', () => {
-        let current = '';
-        
-        sections.forEach(section => {
-            const sectionTop = section.offsetTop;
-            const sectionHeight = section.clientHeight;
-            
-            if (window.pageYOffset >= sectionTop - 200) {
-                current = section.getAttribute('id');
+    const observerOptions = {
+        threshold: 0.3,
+        rootMargin: '-100px 0px -50% 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const id = entry.target.getAttribute('id');
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${id}`) {
+                        link.classList.add('active');
+                    }
+                });
             }
         });
-        
-        navLinks.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href') === `#${current}`) {
-                link.classList.add('active');
-            }
-        });
+    }, observerOptions);
+    
+    sections.forEach(section => {
+        observer.observe(section);
     });
 }
 
-// Map Interaction
-function setupMapInteraction() {
-    const mapContainer = document.getElementById('map-container');
-    const iframe = mapContainer.querySelector('iframe');
+// Touch Gestures for Gallery
+function setupTouchGestures() {
+    const galleryGrid = document.getElementById('gallery-grid');
+    let touchStartX = 0;
+    let touchEndX = 0;
     
-    // Prevent scrolling zoom on map
-    mapContainer.addEventListener('click', function() {
-        iframe.style.pointerEvents = 'auto';
-    });
+    galleryGrid.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
     
-    mapContainer.addEventListener('mouseleave', function() {
-        iframe.style.pointerEvents = 'none';
+    galleryGrid.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        handleSwipe();
+    }, { passive: true });
+    
+    function handleSwipe() {
+        const swipeThreshold = 50;
+        const diff = touchStartX - touchEndX;
+        
+        if (Math.abs(diff) > swipeThreshold) {
+            if (diff > 0) {
+                // Swipe left - next
+                nextGallery();
+            } else {
+                // Swipe right - prev
+                prevGallery();
+            }
+        }
+    }
+}
+
+// Lazy Loading Images
+function setupLazyLoading() {
+    if ('IntersectionObserver' in window) {
+        const imageObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const img = entry.target;
+                    if (img.dataset.src) {
+                        img.src = img.dataset.src;
+                        img.removeAttribute('data-src');
+                    }
+                    img.classList.add('loaded');
+                    observer.unobserve(img);
+                }
+            });
+        });
+        
+        // Observe images after they're loaded
+        setTimeout(() => {
+            const images = document.querySelectorAll('img[loading="lazy"]');
+            images.forEach(img => imageObserver.observe(img));
+        }, 500);
+    }
+}
+
+// Handle Window Resize
+function handleResize() {
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            currentPage = 0;
+            loadGallery();
+        }, 250);
     });
+}
+
+// Prevent Zoom on Double Tap (iOS)
+function preventDoubleTapZoom() {
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300) {
+            e.preventDefault();
+        }
+        lastTouchEnd = now;
+    }, { passive: false });
 }
 
 // Initialize All Functions
 function init() {
+    console.log('🚗 Global Motor Driving Training School - Initializing...');
+    
+    // Load content
     loadFeatures();
     loadGallery();
     loadReviews();
+    
+    // Setup interactions
+    setupMobileMenu();
     setupSmoothScrolling();
     setupScrollToTop();
     setupNavbarScroll();
-    setupIntersectionObserver();
     setupActiveNavigation();
-    setupMapInteraction();
+    setupTouchGestures();
+    setupLazyLoading();
+    handleResize();
+    preventDoubleTapZoom();
     
     // Gallery Navigation Buttons
     document.getElementById('nextBtn').addEventListener('click', nextGallery);
     document.getElementById('prevBtn').addEventListener('click', prevGallery);
     
-    console.log('Global Motor Driving Training School - Website Loaded Successfully!');
-    console.log('Developed by Abhishek Saini');
+    console.log('✅ Website Loaded Successfully!');
+    console.log('👨‍💻 Developed by Abhishek Saini');
+    console.log('📱 Contact: +91 9084915638');
 }
 
 // Run initialization when DOM is fully loaded
@@ -333,31 +447,23 @@ if (document.readyState === 'loading') {
     init();
 }
 
-// Add keyboard navigation for gallery
+// Keyboard navigation for gallery (desktop)
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') {
-        nextGallery();
-    } else if (e.key === 'ArrowLeft') {
-        prevGallery();
+    if (window.innerWidth > 768) {
+        if (e.key === 'ArrowRight') {
+            nextGallery();
+        } else if (e.key === 'ArrowLeft') {
+            prevGallery();
+        }
     }
 });
 
-// Lazy loading for images
-if ('IntersectionObserver' in window) {
-    const imageObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const img = entry.target;
-                img.src = img.dataset.src || img.src;
-                img.classList.add('loaded');
-                observer.unobserve(img);
-            }
-        });
+// Service Worker Registration (for PWA capability - optional)
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        // Uncomment below to enable PWA features
+        // navigator.serviceWorker.register('/sw.js')
+        //     .then(reg => console.log('Service Worker registered'))
+        //     .catch(err => console.log('Service Worker registration failed'));
     });
-    
-    // Observe all images after they're loaded
-    setTimeout(() => {
-        const images = document.querySelectorAll('img[loading="lazy"]');
-        images.forEach(img => imageObserver.observe(img));
-    }, 500);
 }

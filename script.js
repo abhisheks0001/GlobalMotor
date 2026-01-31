@@ -399,17 +399,6 @@ function handleResize() {
     });
 }
 
-// Prevent Zoom on Double Tap (iOS)
-function preventDoubleTapZoom() {
-    let lastTouchEnd = 0;
-    document.addEventListener('touchend', (e) => {
-        const now = Date.now();
-        if (now - lastTouchEnd <= 300) {
-            e.preventDefault();
-        }
-        lastTouchEnd = now;
-    }, { passive: false });
-}
 
 // Initialize All Functions
 function init() {
@@ -429,7 +418,6 @@ function init() {
     setupTouchGestures();
     setupLazyLoading();
     handleResize();
-    preventDoubleTapZoom();
     
     // Gallery Navigation Buttons
     document.getElementById('nextBtn').addEventListener('click', nextGallery);

@@ -408,7 +408,7 @@ function init() {
     loadFeatures();
     loadGallery();
     loadReviews();
-    
+    10
     // Setup interactions
     setupMobileMenu();
     setupSmoothScrolling();
@@ -420,7 +420,9 @@ function init() {
     handleResize();
     
     // Gallery Navigation Buttons
-    document.getElementById('nextBtn').addEventListener('click', nextGallery);
+    document.getElementById('nextBtn').addEventListener
+    +9
+    *('click', nextGallery);
     document.getElementById('prevBtn').addEventListener('click', prevGallery);
     
     console.log('✅ Website Loaded Successfully!');
